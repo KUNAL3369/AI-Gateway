@@ -1,4 +1,4 @@
-# AIGateway
+# AI-Gateway
 
 A local AI traffic control plane for coding assistants.
 
@@ -32,9 +32,8 @@ The gateway provides OpenAI-compatible routing, account rotation, circuit breaki
 ## Quick Start
 
 ```bash
-# Clone and install
-git clone https://github.com/aigateway/aigateway.git
-cd aigateway && npm install
+git clone https://github.com/KUNAL3369/AI-Gateway.git
+cd AI-Gateway && npm install
 
 # Configure
 cat > config.json << 'EOF'
@@ -54,12 +53,10 @@ npm run build && node apps/gateway/dist/main.js start --config config.json
 
 ## Architecture
 
-The project follows a layered, domain-driven architecture inside a monorepo:
-
 ```
 apps/
   gateway/           # Fastify server, CLI
-  dashboard/         # React admin dashboard (planned)
+  dashboard/         # React admin dashboard
 libs/
   core/              # Domain logic, ports, adapters
   provider/          # Provider SDK (7 adapters)
@@ -183,9 +180,9 @@ var response = await client.Chat.CompleteAsync(new ChatCompleteRequest
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/health/live` | Liveness — always 200 if process is running |
-| GET | `/health/ready` | Readiness — 200 when started and providers registered |
-| GET | `/health/startup` | Startup — 200 when server has started |
+| GET | `/health/live` | Liveness - always 200 if process is running |
+| GET | `/health/ready` | Readiness - 200 when started and providers registered |
+| GET | `/health/startup` | Startup - 200 when server has started |
 | GET | `/health` | Legacy health check |
 | GET | `/ready` | Legacy readiness check |
 
@@ -208,82 +205,30 @@ var response = await client.Chat.CompleteAsync(new ChatCompleteRequest
 | GET | `/api/health` | Detailed health status |
 | GET | `/api/events/stream` | SSE event stream |
 
-## Production Deployment
+## Deployment
 
 ### Docker
 
 ```bash
-# Build and run with Docker Compose
 docker compose up -d
 
-# Or with production config (nginx + redis)
+# Production (nginx + redis)
 docker compose -f docker-compose.prod.yml up -d
 ```
 
 ### Kubernetes
 
-#### Helm (Recommended)
-
 ```bash
-# Install with defaults
+# Helm
 helm install aigateway deploy/charts/aigateway \
   --namespace aigateway --create-namespace
 
-# Install with ingress
-helm install aigateway deploy/charts/aigateway \
-  --set ingress.enabled=true \
-  --set ingress.hosts[0].host=aigateway.example.com
-
-# Install with Redis
-helm install aigateway deploy/charts/aigateway \
-  --set redis.bitnami.enabled=true
-```
-
-#### Kustomize
-
-```bash
-# Dev
+# Kustomize (dev)
 kubectl apply -k deploy/kustomize/overlays/dev/
 
-# Production
+# Kustomize (production)
 kubectl apply -k deploy/kustomize/overlays/production/
 ```
-
-#### Deployment Strategies
-
-- **Rolling Update** (default) — zero-downtime incremental updates
-- **Blue/Green** — deploy new version, swap service selector atomically
-- **Canary** — route 10% traffic to new version, promote when confident
-
-#### Health Probes
-
-```yaml
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: 8787
-readinessProbe:
-  httpGet:
-    path: /health/ready
-    port: 8787
-startupProbe:
-  httpGet:
-    path: /health/startup
-    port: 8787
-```
-
-### Graceful Shutdown
-
-The gateway handles `SIGTERM` and `SIGINT` signals with a configurable drain timeout:
-
-1. Stops accepting new connections
-2. Waits for in-flight requests to complete (up to drain timeout)
-3. Clears event bus listeners
-4. Cleans up dashboard state
-5. Flushes OTel metrics
-6. Closes config file watcher
-
-Configure via `AIGATEWAY_DRAIN_TIMEOUT_MS` environment variable (default: 30000ms).
 
 ### Environment Variables
 
@@ -292,43 +237,33 @@ Configure via `AIGATEWAY_DRAIN_TIMEOUT_MS` environment variable (default: 30000m
 | `NODE_ENV` | `development` | Runtime environment |
 | `AIGATEWAY_HOST` | `0.0.0.0` | Bind address |
 | `AIGATEWAY_PORT` | `8787` | Server port |
-| `AIGATEWAY_LOG_LEVEL` | `info` | Log level (trace/debug/info/warn/error/fatal) |
-| `AIGATEWAY_API_KEY` | — | API key for authentication |
-| `AIGATEWAY_RATE_LIMIT` | — | Requests per minute per client |
-| `AIGATEWAY_METRICS_ENABLED` | `true` | Enable OTel + Prometheus metrics |
-| `AIGATEWAY_DRAIN_TIMEOUT_MS` | `30000` | Graceful shutdown drain timeout |
-| `AIGATEWAY_CONFIG_PATH` | `./gateway.config.json` | Configuration file path |
+| `AIGATEWAY_LOG_LEVEL` | `info` | Log level |
+| `AIGATEWAY_METRICS_ENABLED` | `true` | Enable metrics |
+| `AIGATEWAY_DRAIN_TIMEOUT_MS` | `30000` | Graceful shutdown drain |
+| `AIGATEWAY_CONFIG_PATH` | `./gateway.config.json` | Config file path |
 
-## Build Instructions
+## Build & Test
 
 ```bash
 npm install          # Install dependencies
 npm run build        # Build all packages
 npm run typecheck    # Type-check only
-npm run clean        # Clean build artifacts
-```
-
-## Test Instructions
-
-```bash
 npm test             # Run all tests
 ```
 
 ## Documentation
 
-- [Quick Start](docs/quickstart.md) — 5-minute Hello World
-- [Configuration](docs/configuration.md) — All config options
-- [Provider Setup](docs/providers.md) — Per-provider guide
-- [Routing](docs/routing.md) — Fallback chains, load balancing, adaptive routing
-- [Security](docs/security.md) — Auth, RBAC, rate limiting, multi-tenancy
-- [Deployment](docs/deployment.md) — Docker, Kubernetes
-- [Migration](docs/migration.md) — Migrating from direct provider APIs
-- [Architecture](docs/architecture.md) — System design and data flow
-- [Observability](docs/observability.md) — Metrics, tracing, logging
-- [CHANGELOG](CHANGELOG.md) — Version history
+- [Quick Start](docs/quickstart.md)
+- [Configuration](docs/configuration.md)
+- [Provider Setup](docs/providers.md)
+- [Routing](docs/routing.md)
+- [Security](docs/security.md)
+- [Deployment](docs/deployment.md)
+- [Migration](docs/migration.md)
+- [Architecture](docs/architecture.md)
+- [Observability](docs/observability.md)
+- [CHANGELOG](CHANGELOG.md)
 
 ## License
 
 MIT
-#   A I - G a t e w a y  
- # AI-Gateway

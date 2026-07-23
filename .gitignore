@@ -18,5 +18,22 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Stray files (accidentally created empty files)
-_cleanup.mjs
+# Local helper scripts (not part of the project)
+_run.bat
+_run.ps1
+_run-tests.sh
+_setup-git.sh
+_setup.cmd
+_git-init.sh
+_do-git.mjs
+_exec.mjs
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temp
+*.tmp
+*.bak
