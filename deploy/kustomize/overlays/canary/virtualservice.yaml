@@ -1,0 +1,40 @@
+# Istio VirtualService for canary traffic splitting
+# 90% to stable, 10% to canary
+# Requires Istio service mesh. Skip if not using Istio.
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: aigateway
+  namespace: aigateway
+  labels:
+    app.kubernetes.io/name: aigateway
+spec:
+  hosts:
+    - aigateway
+  http:
+    - route:
+        - destination:
+            host: aigateway
+            subset: stable
+          weight: 90
+        - destination:
+            host: aigateway
+            subset: canary
+          weight: 10
+---
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: aigateway
+  namespace: aigateway
+  labels:
+    app.kubernetes.io/name: aigateway
+spec:
+  host: aigateway
+  subsets:
+    - name: stable
+      labels:
+        app.kubernetes.io/component: gateway
+    - name: canary
+      labels:
+        app.kubernetes.io/component: canary

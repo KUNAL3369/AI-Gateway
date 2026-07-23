@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aigateway
+spec:
+  replicas: 3
+  template:
+    spec:
+      containers:
+        - name: gateway
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: AIGATEWAY_LOG_LEVEL
+              value: info
+            - name: AIGATEWAY_RATE_LIMIT
+              value: "100"
+            - name: AIGATEWAY_DRAIN_TIMEOUT_MS
+              value: "30000"
+          resources:
+            requests:
+              cpu: 500m
+              memory: 256Mi
+            limits:
+              cpu: 2000m
+              memory: 1Gi

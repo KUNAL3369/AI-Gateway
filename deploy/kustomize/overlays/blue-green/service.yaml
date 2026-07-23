@@ -1,0 +1,19 @@
+# Blue/Green service — selector points to slot: blue by default
+# Promote swaps to slot: green; rollback swaps back to slot: blue
+apiVersion: v1
+kind: Service
+metadata:
+  name: aigateway
+  namespace: aigateway
+  labels:
+    app.kubernetes.io/name: aigateway
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8787
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: aigateway
+    slot: blue

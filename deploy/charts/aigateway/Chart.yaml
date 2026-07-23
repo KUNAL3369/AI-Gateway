@@ -1,0 +1,33 @@
+# =============================================================================
+# AIGateway Helm Chart
+# =============================================================================
+
+apiVersion: v2
+name: aigateway
+description: AIGateway — AI traffic control plane for coding assistants
+type: application
+version: 0.1.0
+appVersion: "0.0.0"
+icon: https://raw.githubusercontent.com/aigateway/artwork/main/icon.png
+home: https://github.com/aigateway/aigateway
+sources:
+  - https://github.com/aigateway/aigateway
+keywords:
+  - ai
+  - gateway
+  - proxy
+  - llm
+  - openai
+  - anthropic
+  - routing
+maintainers:
+  - name: AIGateway Team
+    email: team@aigateway.dev
+
+# Optional Redis subchart (Bitnami)
+# Enable with: helm install aigateway . --set redis.bitnami.enabled=true
+dependencies:
+  - name: redis
+    version: "19.6.1"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: redis.bitnami.enabled

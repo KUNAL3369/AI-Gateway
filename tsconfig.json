@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./libs/shared" },
+    { "path": "./libs/core" },
+    { "path": "./libs/provider" },
+    { "path": "./apps/gateway" },
+    { "path": "./apps/dashboard" }
+  ]
+}

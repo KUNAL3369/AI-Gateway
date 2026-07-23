@@ -1,0 +1,206 @@
+{
+  "__inputs": [],
+  "__requires": [],
+  "dashboard": {
+    "title": "AIGateway — Production Overview",
+    "description": "Production observability dashboard for AIGateway. Metrics are scraped from the /metrics Prometheus endpoint.",
+    "tags": ["aigateway", "production"],
+    "timezone": "browser",
+    "editable": true,
+    "refresh": "10s",
+    "panels": [
+      {
+        "title": "Request Rate",
+        "type": "timeseries",
+        "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+        "targets": [
+          {
+            "expr": "sum(rate(aigateway_requests_total[1m]))",
+            "legendFormat": "requests/s"
+          }
+        ],
+        "description": "Total request rate per second, averaged over 1 minute."
+      },
+      {
+        "title": "Request Latency (p50 / p95 / p99)",
+        "type": "timeseries",
+        "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.50, sum(rate(aigateway_request_duration_bucket[5m])) by (le))",
+            "legendFormat": "p50"
+          },
+          {
+            "expr": "histogram_quantile(0.95, sum(rate(aigateway_request_duration_bucket[5m])) by (le))",
+            "legendFormat": "p95"
+          },
+          {
+            "expr": "histogram_quantile(0.99, sum(rate(aigateway_request_duration_bucket[5m])) by (le))",
+            "legendFormat": "p99"
+          }
+        ],
+        "description": "Request latency percentiles computed over a 5-minute sliding window."
+      },
+      {
+        "title": "Requests In Flight",
+        "type": "timeseries",
+        "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+        "targets": [
+          {
+            "expr": "aigateway_request_in_flight",
+            "legendFormat": "in_flight"
+          }
+        ],
+        "description": "Number of requests currently being processed."
+      },
+      {
+        "title": "Auth Success vs Failure",
+        "type": "timeseries",
+        "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+        "targets": [
+          {
+            "expr": "sum(rate(aigateway_auth_successes_total[1m]))",
+            "legendFormat": "success"
+          },
+          {
+            "expr": "sum(rate(aigateway_auth_failures_total[1m]))",
+            "legendFormat": "failure"
+          }
+        ],
+        "description": "Authentication success and failure rates."
+      },
+      {
+        "title": "Rate Limit Hits",
+        "type": "timeseries",
+        "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+        "targets": [
+          {
+            "expr": "sum(rate(aigateway_rate_limit_hits_total[1m])) by (rule)",
+            "legendFormat": "{{rule}}"
+          }
+        ],
+        "description": "Rate limit exceeded events broken down by rule."
+      },
+      {
+        "title": "Quota Exceeded",
+        "type": "timeseries",
+        "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+        "targets": [
+          {
+            "expr": "sum(rate(aigateway_quota_exceeded_total[1m])) by (scope)",
+            "legendFormat": "{{scope}}"
+          }
+        ],
+        "description": "Quota exceeded events by scope."
+      },
+      {
+        "title": "Circuit Breaker States",
+        "type": "stat",
+        "gridPos": { "h": 8, "w": 8, "x": 0, "y": 16 },
+        "targets": [
+          {
+            "expr": "count(aigateway_circuit_state == 1)",
+            "legendFormat": "closed"
+          },
+          {
+            "expr": "count(aigateway_circuit_state == 2)",
+            "legendFormat": "half_open"
+          },
+          {
+            "expr": "count(aigateway_circuit_state == 3)",
+            "legendFormat": "open"
+          }
+        ],
+        "description": "Current circuit breaker state counts across all accounts."
+      },
+      {
+        "title": "Circuit Transitions",
+        "type": "timeseries",
+        "gridPos": { "h": 8, "w": 8, "x": 8, "y": 16 },
+        "targets": [
+          {
+            "expr": "sum(rate(aigateway_circuit_transitions_total[1m])) by (to)",
+            "legendFormat": "→ {{to}}"
+          }
+        ],
+        "description": "Circuit breaker state transition rate."
+      },
+      {
+        "title": "Provider Failures",
+        "type": "timeseries",
+        "gridPos": { "h": 8, "w": 8, "x": 16, "y": 16 },
+        "targets": [
+          {
+            "expr": "sum(rate(aigateway_provider_failures_total[1m])) by (provider_id)",
+            "legendFormat": "{{provider_id}}"
+          }
+        ],
+        "description": "Provider failure rate by provider ID."
+      },
+      {
+        "title": "Scheduler Activity",
+        "type": "timeseries",
+        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+        "targets": [
+          {
+            "expr": "sum(rate(aigateway_scheduler_attempts_total[5m])) by (strategy)",
+            "legendFormat": "attempts: {{strategy}}"
+          },
+          {
+            "expr": "sum(rate(aigateway_scheduler_no_candidates_total[5m])) by (strategy)",
+            "legendFormat": "no_candidates: {{strategy}}"
+          }
+        ],
+        "description": "Scheduler activity: selection attempts and no-candidate events by strategy."
+      },
+      {
+        "title": "Retry Activity",
+        "type": "timeseries",
+        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+        "targets": [
+          {
+            "expr": "sum(rate(aigateway_retry_attempts_total[5m])) by (strategy)",
+            "legendFormat": "attempts: {{strategy}}"
+          },
+          {
+            "expr": "sum(rate(aigateway_retry_successes_total[5m]))",
+            "legendFormat": "successes"
+          },
+          {
+            "expr": "sum(rate(aigateway_retry_exhausted_total[5m]))",
+            "legendFormat": "exhausted"
+          }
+        ],
+        "description": "Retry engine activity by strategy."
+      },
+      {
+        "title": "Memory Usage (Heap)",
+        "type": "timeseries",
+        "gridPos": { "h": 8, "w": 8, "x": 0, "y": 32 },
+        "targets": [
+          {
+            "expr": "aigateway_memory_heap_used_bytes",
+            "legendFormat": "used"
+          },
+          {
+            "expr": "aigateway_memory_heap_total_bytes",
+            "legendFormat": "total"
+          }
+        ],
+        "description": "Node.js heap memory usage in bytes."
+      },
+      {
+        "title": "Up / Alive",
+        "type": "stat",
+        "gridPos": { "h": 4, "w": 4, "x": 8, "y": 32 },
+        "targets": [
+          {
+            "expr": "aigateway_up",
+            "legendFormat": "up"
+          }
+        ],
+        "description": "1 if the gateway is alive."
+      }
+    ]
+  }
+}

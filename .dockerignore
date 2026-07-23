@@ -1,0 +1,61 @@
+# =============================================================================
+# AIGateway .dockerignore — excludes unnecessary files from Docker build context
+# =============================================================================
+
+# Dependencies (reinstalled inside container)
+node_modules/
+
+# Build outputs (rebuilt inside container)
+dist/
+*.tsbuildinfo
+
+# Source control
+.git/
+.gitignore
+.gitattributes
+
+# Secrets and environment
+.env
+.env.*
+!.env.example
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test artifacts
+coverage/
+.tmp/
+
+# Documentation and reports (not needed in runtime)
+docs/
+*.md
+
+# CI / workflow files (not needed in runtime)
+.github/
+
+# Deployment configs (not needed in runtime)
+deploy/
+docker-compose.yml
+Dockerfile
+.dockerignore
+
+# Scripts and build helpers
+run-build.mjs
+build-check.cmd
+*.ps1
+*.sh
+
+# Dashboard node_modules (rebuilt inside container)
+apps/dashboard/node_modules/

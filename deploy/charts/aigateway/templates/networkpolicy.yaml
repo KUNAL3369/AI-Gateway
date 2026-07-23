@@ -1,0 +1,61 @@
+{{- /*
+AIGateway NetworkPolicy — pod-level network security
+
+Default deny-all with explicit allows:
+- Ingress: from ingress-nginx namespace on port 8787
+- Egress: DNS (53), external APIs (443), Redis (6379)
+*/ -}}
+
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "aigateway.fullname" . }}
+  labels:
+    {{- include "aigateway.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "aigateway.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Allow from ingress controller
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.ingressNamespace | default "ingress-nginx" }}
+      ports:
+        - port: {{ .Values.service.port }}
+          protocol: TCP
+    # Allow from monitoring (Prometheus)
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.monitoringNamespace | default "monitoring" }}
+      ports:
+        - port: {{ .Values.service.port }}
+          protocol: TCP
+  egress:
+    # DNS
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    # External APIs (HTTPS)
+    - ports:
+        - port: 443
+          protocol: TCP
+    # Redis
+    {{- if .Values.redis.enabled }}
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: redis
+      ports:
+        - port: {{ .Values.redis.port | default 6379 }}
+          protocol: TCP
+    {{- end }}
+{{- end }}

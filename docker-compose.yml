@@ -1,0 +1,86 @@
+# =============================================================================
+# AIGateway — Docker Compose (local development)
+#
+# Usage:
+#   docker compose up -d          Start all services
+#   docker compose logs -f        Follow logs
+#   docker compose down           Stop everything
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # AIGateway server (backend)
+  # ---------------------------------------------------------------------------
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aigateway
+    ports:
+      - "${AIGATEWAY_PORT:-8005}:8787"
+    environment:
+      - NODE_ENV=production
+      - AIGATEWAY_METRICS_ENABLED=true
+      - AIGATEWAY_LOG_LEVEL=${AIGATEWAY_LOG_LEVEL:-info}
+      - AIGATEWAY_DRAIN_TIMEOUT_MS=30000
+    volumes:
+      # Mount config into container at default path
+      - ./gateway.config.json:/app/gateway.config.json:ro
+      # Persist SQLite data
+      - aigateway_data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8787/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - aigateway_net
+
+  # ---------------------------------------------------------------------------
+  # AIGateway Dashboard (frontend)
+  # ---------------------------------------------------------------------------
+  dashboard:
+    build:
+      context: .
+      dockerfile: apps/dashboard/Dockerfile
+    container_name: aigateway-dashboard
+    ports:
+      - "${DASHBOARD_PORT:-3333}:80"
+    depends_on:
+      gateway:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - aigateway_net
+
+  # ---------------------------------------------------------------------------
+  # Redis (optional — required for distributed rate limiting / caching)
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: aigateway-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - aigateway_net
+
+volumes:
+  aigateway_data:
+  redis_data:
+
+networks:
+  aigateway_net:
+    driver: bridge

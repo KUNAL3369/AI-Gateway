@@ -1,0 +1,35 @@
+{
+  "name": "aigateway",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local AI traffic control plane for coding assistants.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "libs/*"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean",
+    "typecheck": "tsc -b --pretty",
+    "dev": "npm --workspace @aigateway/gateway run dev",
+    "start": "npm --workspace @aigateway/gateway run start",
+    "test": "npm run build && node --test libs/core/dist/account-manager/account-manager.test.js libs/core/dist/circuit-breaker/circuit-breaker.test.js libs/core/dist/retry/retry-engine.test.js libs/core/dist/scheduler/scheduler.test.js libs/core/dist/security/authenticator.test.js libs/core/dist/security/rbac.test.js libs/core/dist/security/rate-limiter.test.js libs/core/dist/security/quota-manager.test.js libs/core/dist/security/audit-log.test.js libs/core/dist/security/oauth2-provider.test.js libs/core/dist/security/oidc-provider.test.js libs/core/dist/security/saml-provider.test.js libs/core/dist/security/ldap-provider.test.js libs/core/dist/security/abac.test.js libs/core/dist/security/session.test.js libs/core/dist/security/session-store.test.js libs/core/dist/security/refresh-tokens.test.js libs/core/dist/security/refresh-token-store.test.js libs/core/dist/security/mfa.test.js libs/core/dist/security/totp.test.js libs/core/dist/security/mfa-store.test.js libs/core/dist/security/role-manager.test.js libs/core/dist/security/permission-matrix.test.js libs/core/dist/security/tokens.test.js libs/core/dist/observability/metrics.test.js libs/core/dist/cache/types.test.js apps/gateway/dist/orchestrator/orchestrator.test.js apps/gateway/dist/bootstrap/bootstrap.test.js apps/gateway/dist/server/server.test.js apps/gateway/dist/server/streaming.test.js apps/gateway/dist/server/schemas.test.js apps/gateway/dist/server/plugins.test.js apps/gateway/dist/server/openapi.test.js apps/gateway/dist/server/metrics.test.js apps/gateway/dist/server/routes/enterprise.test.js apps/gateway/dist/cache/cache.test.js apps/gateway/dist/storage/sqlite/sqlite.test.js apps/gateway/dist/storage/redis/redis.test.js apps/gateway/dist/cli/cli.test.js",
+    "test:unit": "npm --workspace @aigateway/dashboard run test",
+    "test:unit:coverage": "npm --workspace @aigateway/dashboard run test:coverage",
+    "test:integration": "cd tests/integration && npm install && npx vitest run",
+    "test:integration:verbose": "cd tests/integration && npm install && npx vitest run --reporter=verbose",
+    "test:e2e": "npx playwright test --config tests/e2e/playwright.config.ts",
+    "test:e2e:chromium": "npx playwright test --config tests/e2e/playwright.config.ts --project=chromium"
+  },
+  "overrides": {
+    "vite": "8.1.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.5.0"
+  }
+}

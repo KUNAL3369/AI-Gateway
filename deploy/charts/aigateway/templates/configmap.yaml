@@ -1,0 +1,14 @@
+{{- /*
+AIGateway ConfigMap
+*/ -}}
+
+{{- if and .Values.config.create .Values.config.data }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "aigateway.configMapName" . }}
+  labels:
+    {{- include "aigateway.labels" . | nindent 4 }}
+data:
+  {{- toYaml .Values.config.data | nindent 2 }}
+{{- end }}

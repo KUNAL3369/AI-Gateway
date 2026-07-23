@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: aigateway
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: aigateway
+spec:
+  namespaceSelector:
+    matchNames:
+      - aigateway
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: aigateway
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s

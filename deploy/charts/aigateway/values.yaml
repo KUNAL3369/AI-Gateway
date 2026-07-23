@@ -1,0 +1,211 @@
+# =============================================================================
+# AIGateway Helm Chart — Default values
+# =============================================================================
+
+# Number of replicas
+replicaCount: 2
+
+# Image configuration
+image:
+  repository: ghcr.io/aigateway/aigateway
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: ""
+
+# Image pull secrets
+imagePullSecrets: []
+
+# Name override (defaults to release name)
+nameOverride: ""
+
+# Full name override
+fullnameOverride: ""
+
+# Service account
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+# RBAC
+rbac:
+  create: true
+
+# Pod annotations
+podAnnotations: {}
+
+# Pod labels
+podLabels: {}
+
+# Pod security context
+podSecurityContext:
+  fsGroup: 1001
+  fsGroupChangePolicy: OnRootMismatch
+
+# Container security context
+securityContext:
+  runAsUser: 1001
+  runAsGroup: 1001
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+  seccompProfile:
+    type: RuntimeDefault
+
+# Service configuration
+service:
+  type: ClusterIP
+  port: 8787
+  annotations: {}
+
+# Ingress configuration
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: aigateway.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# Resource limits and requests
+resources:
+  limits:
+    cpu: 1000m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 128Mi
+
+# Horizontal Pod Autoscaler
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 75
+  targetMemoryUtilizationPercentage: 80
+
+# Pod Disruption Budget
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+  # maxUnavailable: 1  (mutually exclusive with minAvailable)
+
+# Node selector
+nodeSelector: {}
+
+# Tolerations
+tolerations: []
+
+# Affinity / anti-affinity
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - aigateway
+          topologyKey: kubernetes.io/hostname
+
+# Probes
+probes:
+  liveness:
+    initialDelaySeconds: 15
+    periodSeconds: 20
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readiness:
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  startup:
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    failureThreshold: 30
+
+# Environment variables
+env:
+  NODE_ENV: production
+  AIGATEWAY_METRICS_ENABLED: "true"
+  AIGATEWAY_LOG_LEVEL: info
+  # AIGATEWAY_CONFIG_PATH: /etc/aigateway/config/gateway.config.json
+
+# Configuration file (mounted as ConfigMap)
+config:
+  # Set to false to skip creating the ConfigMap
+  create: true
+  # Inline config. Leave null to use gateway defaults.
+  # data:
+  #   gateway.config.json: |
+  #     { "server": { "host": "0.0.0.0", "port": 8787 } }
+
+# Secret environment variables (mounted from existing Secret or created)
+secrets:
+  # Set to false if you manage secrets externally
+  create: true
+  # External secret name (if create: false)
+  externalName: ""
+  # Environment variables to inject from this secret
+  envFrom: []
+  # Example:
+  # - secretRef:
+  #     name: aigateway-secret
+
+# Extra volumes
+extraVolumes: []
+
+# Extra volume mounts
+extraVolumeMounts: []
+
+# ServiceMonitor for Prometheus Operator
+serviceMonitor:
+  enabled: false
+  interval: 15s
+  scrapeTimeout: 10s
+  labels: {}
+
+# PersistentVolumeClaim
+pvc:
+  enabled: false
+  storageClass: ""
+  size: 1Gi
+  accessModes:
+    - ReadWriteOnce
+
+# NetworkPolicy
+networkPolicy:
+  enabled: false
+  ingressNamespace: ingress-nginx
+  monitoringNamespace: monitoring
+
+# Redis configuration
+redis:
+  enabled: true
+  host: ""
+  port: 6379
+  password: ""
+  existingSecret: ""
+  existingSecretKey: redis-password
+  # Bitnami Redis subchart (optional — bring your own Redis)
+  bitnami:
+    enabled: false
+
+# Deployment strategy
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+
+# Termination grace period (seconds) — must exceed drain timeout
+terminationGracePeriodSeconds: 35

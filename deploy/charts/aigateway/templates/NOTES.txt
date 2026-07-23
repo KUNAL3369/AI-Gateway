@@ -1,0 +1,64 @@
+=============================================================================
+ AIGateway has been deployed!
+=============================================================================
+
+1. Get the application URL:
+
+{{- if .Values.ingress.enabled }}
+{{- range $host := .Values.ingress.hosts }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}{{ (first $host.paths).path }}
+{{- end }}
+{{- else if contains "NodePort" .Values.service.type }}
+  export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "aigateway.fullname" . }})
+  export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
+  echo http://$NODE_IP:$NODE_PORT
+{{- else if contains "LoadBalancer" .Values.service.type }}
+  NOTE: It may take a few minutes for the LoadBalancer IP to be available.
+  kubectl get --namespace {{ .Release.Namespace }} svc {{ include "aigateway.fullname" . }} -w
+{{- else if contains "ClusterIP" .Values.service.type }}
+  kubectl port-forward --namespace {{ .Release.Namespace }} svc/{{ include "aigateway.fullname" . }} 8787:{{ .Values.service.port }}
+  echo "Visit http://127.0.0.1:8787"
+{{- end }}
+
+2. Health check endpoints:
+
+  GET /health/live    → 200 (liveness — always succeeds)
+  GET /health/ready   → 200 (readiness — when started + providers registered)
+  GET /health/startup → 200 (startup — when server has booted)
+
+3. Kubernetes probes (already configured in deployment):
+
+  livenessProbe:  /health/live
+  readinessProbe: /health/ready
+  startupProbe:   /health/startup
+
+{{- if .Values.redis.enabled }}
+
+4. Redis integration:
+
+  Rate limiting:  Distributed via Redis (sliding window counters)
+  Session store:  Connected to {{ .Values.redis.host | default (printf "%s-redis-master" .Release.Name) }}:{{ .Values.redis.port | default 6379 }}
+
+  To verify Redis connectivity:
+    kubectl exec -it deploy/{{ include "aigateway.fullname" . }} -- \\
+      node -e "console.log('Redis URL:', process.env.REDIS_URL)"
+
+  Redis password is stored in Secret: {{ include "aigateway.redisSecretName" . }}
+{{- end }}
+
+5. Useful commands:
+
+  # Watch pods
+  kubectl get pods -l app.kubernetes.io/name={{ include "aigateway.name" . }} -w
+
+  # Check HPA
+  kubectl get hpa {{ include "aigateway.fullname" . }}
+
+  # Check PDB
+  kubectl get pdb {{ include "aigateway.fullname" . }}
+
+  # View logs
+  kubectl logs -l app.kubernetes.io/name={{ include "aigateway.name" . }} -f
+
+  # Port forward for local access
+  kubectl port-forward svc/{{ include "aigateway.fullname" . }} 8787:{{ .Values.service.port }}

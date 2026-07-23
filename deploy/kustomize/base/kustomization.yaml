@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+metadata:
+  name: aigateway-base
+
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - configmap.yaml
+  - hpa.yaml
+  - pdb.yaml
+
+commonLabels:
+  app.kubernetes.io/part-of: aigateway
+  app.kubernetes.io/managed-by: kustomize
+
+images:
+  - name: ghcr.io/aigateway/aigateway
+    newTag: v0.0.0

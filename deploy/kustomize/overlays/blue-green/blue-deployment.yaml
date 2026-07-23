@@ -1,0 +1,80 @@
+# Blue deployment — current stable version
+# Service selector targets slot: blue by default
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aigateway-blue
+  namespace: aigateway
+  labels:
+    app.kubernetes.io/name: aigateway
+    app.kubernetes.io/component: gateway
+    slot: blue
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: aigateway
+      slot: blue
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: aigateway
+        app.kubernetes.io/component: gateway
+        slot: blue
+    spec:
+      serviceAccountName: aigateway
+      terminationGracePeriodSeconds: 35
+      securityContext:
+        fsGroup: 1001
+      containers:
+        - name: gateway
+          image: ghcr.io/aigateway/aigateway:v0.0.0
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsUser: 1001
+            runAsGroup: 1001
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: 8787
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: AIGATEWAY_LOG_LEVEL
+              value: info
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          startupProbe:
+            httpGet:
+              path: /health/startup
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 30
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              cpu: 1000m
+              memory: 512Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
