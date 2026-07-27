@@ -49,6 +49,7 @@ docs/
 deploy/
 docker-compose.yml
 Dockerfile
+Dockerfile.dashboard
 .dockerignore
 
 # Scripts and build helpers

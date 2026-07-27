@@ -150,11 +150,15 @@ export async function handleConfigGet(
  */
 export async function handleConfigSet(
   key: string | undefined,
-  value: string | undefined
+  value: string | undefined,
+  args: string[]
 ): Promise<void> {
   if (key === undefined || value === undefined) {
     printError("Usage: aigateway config set <key> <value>");
   }
+
+  const url = resolveGatewayUrl(extractArg(args, "--url"));
+  const apiKey = resolveApiKey(extractArg(args, "--key"));
 
   // Parse value as JSON if possible, otherwise treat as string
   let parsedValue: unknown = value;
@@ -164,9 +168,12 @@ export async function handleConfigSet(
     // Keep as string
   }
 
-  const response = await fetch("http://localhost:8787/config", {
+  const response = await fetch(`${url}/config`, {
     method: "PATCH",
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}),
+    },
     body: JSON.stringify({ [key ?? ""]: parsedValue }),
   });
 

@@ -213,8 +213,11 @@ class AIGatewayClient:
 
                     if response.status_code == 429:
                         retry_after = response.headers.get("retry-after")
-                        delay = int(retry_after) if retry_after else min(1000 * (2 ** attempt), 30000)
-                        time.sleep(delay / 1000)
+                        if retry_after:
+                            delay = int(retry_after)
+                        else:
+                            delay = min(1000 * (2 ** attempt), 30000) / 1000
+                        time.sleep(delay)
                         continue
 
                     if response.status_code >= 400:

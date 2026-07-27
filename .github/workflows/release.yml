@@ -9,13 +9,38 @@ on:
     tags:
       - "v*"
 
+permissions:
+  contents: read
+
 env:
   NODE_VERSION: "22"
 
 jobs:
+  # ---------------------------------------------------------------------------
+  # Gate — verify build and tests pass before releasing
+  # ---------------------------------------------------------------------------
+  pre-release-check:
+    name: Pre-Release Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+
   release:
     name: Create GitHub Release
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: pre-release-check
     permissions:
       contents: write
 

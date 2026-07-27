@@ -252,7 +252,7 @@ export class AIGatewayClient {
 
   private async request<T>(
     path: string,
-    body: unknown,
+    body?: unknown,
     method: string = "POST"
   ): Promise<T> {
     let lastError: GatewayError | undefined;

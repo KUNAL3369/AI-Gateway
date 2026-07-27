@@ -104,16 +104,17 @@ class StreamChunk:
     choices: tuple[StreamChoice, ...]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class GatewayError(Exception):
     status: int
     message: str
     code: Optional[str] = None
 
     def __init__(self, status: int, message: str, code: Optional[str] = None):
+        object.__setattr__(self, "status", status)
+        object.__setattr__(self, "message", message)
+        object.__setattr__(self, "code", code)
         super().__init__(message)
-        self.status = status
-        self.code = code
 
 
 # ---------------------------------------------------------------------------

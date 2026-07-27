@@ -82,7 +82,7 @@ USER app
 
 # Healthcheck: liveness probe using /health/live (always 200)
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD wget -qO- http://localhost:8787/health/live || exit 1
+    CMD wget -qO- http://127.0.0.1:8787/health/live || exit 1
 
 # dumb-init forwards SIGTERM/SIGINT to Node.js for graceful shutdown
 ENTRYPOINT ["dumb-init", "--"]

@@ -1,0 +1,38 @@
+# =============================================================================
+# CODEOWNERS — Automatic review assignment
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+# =============================================================================
+
+# Default: repository maintainer(s)
+*                                    @KUNAL3369
+
+# Core infrastructure
+libs/core/                           @KUNAL3369
+libs/shared/                         @KUNAL3369
+libs/provider/                       @KUNAL3369
+
+# Applications
+apps/gateway/                        @KUNAL3369
+apps/dashboard/                      @KUNAL3369
+
+# SDKs
+sdks/typescript/                     @KUNAL3369
+sdks/python/                         @KUNAL3369
+sdks/go/                             @KUNAL3369
+sdks/java/                           @KUNAL3369
+sdks/dotnet/                         @KUNAL3369
+
+# CI/CD and infrastructure
+.github/                             @KUNAL3369
+Dockerfile*                          @KUNAL3369
+docker-compose*.yml                  @KUNAL3369
+deploy/                              @KUNAL3369
+
+# Security-sensitive paths
+libs/core/src/security/              @KUNAL3369
+libs/core/src/auth/                  @KUNAL3369
+SECURITY.md                          @KUNAL3369
+
+# Documentation
+docs/                                @KUNAL3369
+*.md                                 @KUNAL3369

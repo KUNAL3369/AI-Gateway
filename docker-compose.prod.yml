@@ -96,7 +96,7 @@ services:
         max-size: "50m"
         max-file: "10"
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:8787/health/live"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8787/health/live"]
       interval: 15s
       timeout: 5s
       retries: 3

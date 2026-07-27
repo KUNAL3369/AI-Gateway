@@ -5,9 +5,27 @@ All notable changes to AIGateway will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - 2026-07-22
+## [1.0.0] - 2026-07-25
 
 ### Added
+
+**Release Hardening (PR-029 through PR-032)**
+- GitHub repository production validation: CI/CD, security, documentation, community health
+- Added MIT LICENSE, SECURITY.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md
+- Added Dependabot for 6 ecosystems (npm, GitHub Actions, Docker, pip, Maven, NuGet)
+- Added CodeQL analysis and security scanning workflows
+- Added bug report and feature request issue templates, PR template
+- Added secret scanning with push protection and custom patterns
+- Competitive analysis against Helicone, Portkey, Envoy AI Gateway, LiteLLM, Kong AI Gateway
+- Production deployment hardening: multi-platform Docker (amd64 + arm64), workflow timeouts, concurrency groups
+- Cross-platform test runner (`scripts/run-tests.mjs`) for Windows + Unix compatibility
+- Helm chart version corrected to 1.0.0
+- Prettier + EditorConfig for consistent code formatting
+- `.env.example` with all environment variables documented
+- ROADMAP.md with v1.1-v2.0 planned features
+- FAQ.md with common questions and troubleshooting
+- CLI `config set` bug fix: now uses `resolveGatewayUrl()` instead of hardcoded URL
+- CLI `version` command: now reads from package.json dynamically
 
 **Release Blocker Resolution (PR-027)**
 - Fixed TypeScript build: resolved all 92 compilation errors (`exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, async/sync interface mismatches)
@@ -273,4 +291,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- N/A (initial release)
+- CLI `config set` command hardcoded `http://localhost:8787` — now uses `resolveGatewayUrl()` like all other CLI commands
+- CLI `version` command hardcoded "1.0.0" — now reads version from package.json dynamically
+- Test script used fragile hardcoded file paths — replaced with cross-platform glob runner
+- Helm chart version was 0.1.0/0.0.0 — corrected to 1.0.0/1.0.0
+
+### Known Issues
+
+- 13 pre-existing test failures in plugin integration tests (error code rename: `VERSION_MISMATCH` → `INCOMPATIBLE_SDK_VERSION`)
+- Azure OpenAI and AWS Bedrock providers not yet supported (planned for v1.1)
+- No automated SDK publishing (manual per release, planned for v1.1)

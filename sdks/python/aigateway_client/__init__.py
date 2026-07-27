@@ -1,6 +1,6 @@
 """First-party Python SDK for AIGateway."""
 
-from aigateway_client.client import AIGatewayClient
+from aigateway_client.client import AIGatewayClient, AsyncAIGatewayClient
 from aigateway_client.types import (
     AIGatewayClientOptions,
     ChatMessage,
@@ -20,6 +20,7 @@ from aigateway_client.types import (
 
 __all__ = [
     "AIGatewayClient",
+    "AsyncAIGatewayClient",
     "AIGatewayClientOptions",
     "ChatMessage",
     "ChatCompleteRequest",

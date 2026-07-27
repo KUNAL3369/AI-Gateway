@@ -133,7 +133,7 @@ export async function runCli(args: string[]): Promise<void> {
         await handleConfigGet(args[4], args.slice(5));
       } else if (sub === "set") {
         const { handleConfigSet } = await import("./commands/config.js");
-        await handleConfigSet(args[4], args[5]);
+        await handleConfigSet(args[4], args[5], args);
       } else {
         console.error("Usage: aigateway config <export|import|get|set>");
         process.exit(1);
@@ -154,7 +154,7 @@ export async function runCli(args: string[]): Promise<void> {
     // Utility
     // -------------------------------------------------------------------
     case "version":
-      handleVersion();
+      await handleVersion();
       break;
 
     case "help":
@@ -223,8 +223,10 @@ async function handleDoctor(): Promise<void> {
   }
 }
 
-function handleVersion(): void {
-  console.log("AIGateway version 1.0.0");
+async function handleVersion(): Promise<void> {
+  const { getVersionData } = await import("../server/routes/version.js");
+  const { version } = getVersionData();
+  console.log(`AIGateway version ${version}`);
 }
 
 function handleHelp(): void {

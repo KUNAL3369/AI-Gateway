@@ -37,3 +37,25 @@ _exec.mjs
 # Temp
 *.tmp
 *.bak
+.tmp/
+.test-files.tmp
+
+# Temp debug scripts (not part of project)
+test-port.js
+docker-debug.sh
+docker-test.ps1
+test-docker.sh
+
+# Nested node_modules (not covered by root node_modules/)
+apps/*/node_modules/
+sdks/*/node_modules/
+tests/*/node_modules/
+
+# Editor (covered by Prettier)
+.editorconfig
+
+# Accidental junk files
+{console.log*
+
+# Session notes (local only)
+SESSION-*.md

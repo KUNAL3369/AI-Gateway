@@ -1,5 +1,13 @@
 # AI-Gateway
 
+[![CI](https://github.com/KUNAL3369/AI-Gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/KUNAL3369/AI-Gateway/actions/workflows/ci.yml)
+[![Test Suite](https://github.com/KUNAL3369/AI-Gateway/actions/workflows/test.yml/badge.svg)](https://github.com/KUNAL3369/AI-Gateway/actions/workflows/test.yml)
+[![CodeQL](https://github.com/KUNAL3369/AI-Gateway/actions/workflows/codeql.yml/badge.svg)](https://github.com/KUNAL3369/AI-Gateway/actions/workflows/codeql.yml)
+[![Docker](https://github.com/KUNAL3369/AI-Gateway/actions/workflows/docker.yml/badge.svg)](https://github.com/KUNAL3369/AI-Gateway/actions/workflows/docker.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Release](https://img.shields.io/github/v/release/KUNAL3369/AI-Gateway)](https://github.com/KUNAL3369/AI-Gateway/releases)
+[![Security](https://github.com/KUNAL3369/AI-Gateway/actions/workflows/security.yml/badge.svg)](https://github.com/KUNAL3369/AI-Gateway/actions/workflows/security.yml)
+
 A local AI traffic control plane for coding assistants.
 
 Clients point to:
@@ -48,7 +56,7 @@ EOF
 
 # Start
 export OPENAI_API_KEY="sk-..."
-npm run build && node apps/gateway/dist/main.js start --config config.json
+npm run build && node apps/gateway/dist/main.js start config.json
 ```
 
 ## Architecture

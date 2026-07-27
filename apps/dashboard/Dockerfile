@@ -38,6 +38,15 @@ COPY apps/dashboard/nginx.conf /etc/nginx/conf.d/default.conf
 # Copy built static files from build stage
 COPY --from=build /app/apps/dashboard/dist /usr/share/nginx/html
 
+# Create nginx cache directories and set ownership
+RUN mkdir -p /var/cache/nginx/client_temp && \
+    chown -R nginx:nginx /usr/share/nginx/html /etc/nginx /var/cache/nginx && \
+    touch /var/run/nginx.pid && chown nginx:nginx /var/run/nginx.pid
+USER nginx
+
 EXPOSE 80
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD wget -qO- http://127.0.0.1:80/ || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]
