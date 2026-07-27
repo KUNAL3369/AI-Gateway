@@ -10,7 +10,7 @@
 # ---------------------------------------------------------------------------
 # Stage 1 — Build
 # ---------------------------------------------------------------------------
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 
 LABEL org.opencontainers.image.title="AIGateway" \
       org.opencontainers.image.description="Production AI Gateway — OpenAI-compatible API proxy with multi-provider routing" \
@@ -44,7 +44,7 @@ RUN npm prune --omit=dev
 # ---------------------------------------------------------------------------
 # Stage 2 — Runtime
 # ---------------------------------------------------------------------------
-FROM node:22-alpine
+FROM node:26-alpine
 
 # dumb-init: proper signal forwarding (PID 1 reaps zombies, forwards signals)
 RUN apk add --no-cache dumb-init
